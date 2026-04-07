@@ -1,0 +1,30 @@
+[
+  {
+    "key": "STEAM-XXXX-YYYY-ZZZZ-1111",
+    "hwid": "6454ea7f1615a935224f031c42c60e001078ed0039fe9cf24a80bf014a30ce54",
+    "usedAt": "2026-04-07T04:33:37.042Z",
+    "active": true,
+    "expiresAt": null
+  },
+  {
+    "key": "STEAM-AAAA-BBBB-CCCC-2222",
+    "hwid": null,
+    "usedAt": null,
+    "active": true,
+    "expiresAt": null
+  },
+  {
+    "key": "STEAM-FREE-DEMO-KEY1-3333",
+    "hwid": null,
+    "usedAt": null,
+    "active": true,
+    "expiresAt": null
+  },
+  {
+    "key": "STEAM-X123-4154-ZZZZ-1111",
+    "hwid": null,
+    "usedAt": null,
+    "active": true,
+    "expiresAt": null
+  }
+]

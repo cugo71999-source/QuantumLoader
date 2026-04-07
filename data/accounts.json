@@ -1,0 +1,16 @@
+[
+  {
+    "username": "example_steam1",
+    "password": "ExamplePass123!",
+    "email": "user1@example.com",
+    "notes": "Demo account - CS2 Level 15",
+    "addedAt": "2024-01-01T00:00:00.000Z"
+  },
+  {
+    "username": "example_steam2",
+    "password": "SecurePass456!",
+    "email": "user2@example.com",
+    "notes": "Demo account - DOTA 2",
+    "addedAt": "2024-01-01T00:00:00.000Z"
+  }
+]

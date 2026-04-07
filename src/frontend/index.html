@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src http://127.0.0.1:*">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SteamLoader</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ======================== LOGIN SCREEN ======================== -->
+  <div id="login-screen" class="screen active">
+    <div class="login-bg">
+      <div class="bg-orb orb1"></div>
+      <div class="bg-orb orb2"></div>
+      <div class="bg-orb orb3"></div>
+      <div class="grid-overlay"></div>
+    </div>
+
+    <div class="login-titlebar">
+      <span class="login-app-name">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="vertical-align:middle;margin-right:5px">
+          <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M2 17L12 22L22 17" stroke="#8b5cf6" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M2 12L12 17L22 12" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        SteamLoader
+      </span>
+      <div class="titlebar-controls">
+        <button class="tb-btn" id="login-min" title="Minimize">&#8722;</button>
+        <button class="tb-btn tb-close" id="login-close" title="Close">&#10005;</button>
+      </div>
+    </div>
+
+    <div class="login-container">
+      <div class="login-card">
+
+        <!-- Logo -->
+        <div class="login-hero">
+          <div class="login-logo-wrap">
+            <div class="logo-ring"></div>
+            <div class="logo-inner">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#lg1)" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M2 17L12 22L22 17" stroke="url(#lg2)" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M2 12L12 17L22 12" stroke="url(#lg1)" stroke-width="2" stroke-linejoin="round"/>
+                <defs>
+                  <linearGradient id="lg1" x1="0" y1="0" x2="24" y2="24">
+                    <stop offset="0%" stop-color="#6366f1"/>
+                    <stop offset="100%" stop-color="#8b5cf6"/>
+                  </linearGradient>
+                  <linearGradient id="lg2" x1="0" y1="0" x2="24" y2="24">
+                    <stop offset="0%" stop-color="#8b5cf6"/>
+                    <stop offset="100%" stop-color="#a78bfa"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+          </div>
+          <div class="login-titles">
+            <h1 class="login-title">SteamLoader</h1>
+            <p class="login-subtitle">Professional Account Generator</p>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="login-divider">
+          <span>Enter your license key to continue</span>
+        </div>
+
+        <!-- Form -->
+        <div class="login-form-area">
+          <div class="input-wrap">
+            <div class="input-icon-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="11" width="18" height="11" rx="2" stroke="currentColor" stroke-width="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <input
+              type="text"
+              id="key-input"
+              class="key-input"
+              placeholder="STEAM-XXXX-XXXX-XXXX-XXXX"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+
+          <div id="login-error" class="error-box hidden"></div>
+
+          <button id="login-btn" class="login-btn">
+            <span id="login-btn-text">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" style="margin-right:6px;vertical-align:middle">
+                <path d="M9 11l3 3L22 4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Activate License
+            </span>
+            <div id="login-spinner" class="btn-spinner hidden"></div>
+          </button>
+        </div>
+
+        <!-- Footer info -->
+        <div class="login-footer">
+          <div class="hwid-pill">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="3" width="20" height="14" rx="2" stroke="currentColor" stroke-width="2"/>
+              <path d="M8 21h8M12 17v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="hwid-label">Device ID:</span>
+            <span id="hwid-value" class="hwid-value">Scanning...</span>
+          </div>
+          <p class="login-note">Key binds permanently to this device on first use</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================== APP SCREEN ======================== -->
+  <div id="app-screen" class="screen hidden">
+
+    <!-- Title Bar -->
+    <div class="titlebar">
+      <div class="titlebar-left">
+        <div class="titlebar-logo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M2 17L12 22L22 17" stroke="#8b5cf6" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M2 12L12 17L22 12" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          SteamLoader
+        </div>
+        <div class="titlebar-badge">PRO</div>
+      </div>
+      <div class="titlebar-drag"></div>
+      <div class="titlebar-right">
+        <button class="tb-btn" id="btn-minimize">&#8722;</button>
+        <button class="tb-btn" id="btn-maximize">&#9633;</button>
+        <button class="tb-btn tb-close" id="btn-close">&#10005;</button>
+      </div>
+    </div>
+
+    <div class="layout">
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="user-badge">
+            <div class="user-avatar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="12" cy="7" r="4" stroke="white" stroke-width="2"/>
+              </svg>
+            </div>
+            <div class="user-info">
+              <div class="user-name">Licensed</div>
+              <div class="user-status">
+                <span class="status-dot"></span>
+                Active
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Navigation</div>
+
+          <button class="nav-item active" data-tab="generator">
+            <span class="nav-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="nav-label">Generator</span>
+            <span class="nav-dot" id="nav-dot-generator"></span>
+          </button>
+
+          <button class="nav-item" data-tab="instructions">
+            <span class="nav-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <line x1="9" y1="13" x2="15" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <line x1="9" y1="17" x2="12" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="nav-label">Instructions</span>
+          </button>
+
+          <button class="nav-item" data-tab="settings" id="nav-admin-btn" style="display:none">
+            <span class="nav-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <span class="nav-label">Admin Panel</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button class="logout-btn" id="logout-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <polyline points="16 17 21 12 16 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Sign Out
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+
+        <!-- ===== GENERATOR TAB ===== -->
+        <div id="tab-generator" class="tab-panel active">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Account Generator</h1>
+              <p class="panel-subtitle">Generate a fresh Steam account with one click</p>
+            </div>
+          </div>
+
+          <!-- Central generate card -->
+          <div class="gen-center">
+
+            <!-- Timer / Ready state -->
+            <div class="gen-status-card" id="gen-status-card">
+              <div class="gen-status-icon" id="gen-status-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" stroke="url(#bolt)" stroke-width="1.8" stroke-linejoin="round"/>
+                  <defs>
+                    <linearGradient id="bolt" x1="0" y1="0" x2="24" y2="24">
+                      <stop offset="0%" stop-color="#6366f1"/>
+                      <stop offset="100%" stop-color="#a78bfa"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+              </div>
+              <div class="gen-status-text" id="gen-status-text">Ready to Generate</div>
+              <div class="gen-status-sub" id="gen-status-sub">Your 36-hour cooldown has expired. Generate a new account below.</div>
+
+              <!-- Cooldown timer (hidden until cooldown active) -->
+              <div class="cooldown-wrap hidden" id="cooldown-wrap">
+                <div class="cooldown-ring-wrap">
+                  <svg class="cooldown-ring" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="6"/>
+                    <circle cx="50" cy="50" r="44" fill="none" stroke="url(#cring)" stroke-width="6"
+                      stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="0"
+                      id="cooldown-ring-bar" transform="rotate(-90 50 50)"/>
+                    <defs>
+                      <linearGradient id="cring" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#6366f1"/>
+                        <stop offset="100%" stop-color="#a78bfa"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="cooldown-time-inner">
+                    <div class="cooldown-hms" id="cooldown-hms">00:00:00</div>
+                    <div class="cooldown-label">remaining</div>
+                  </div>
+                </div>
+                <div class="cooldown-segments">
+                  <div class="cooldown-seg">
+                    <span class="seg-val" id="cd-h">00</span>
+                    <span class="seg-lbl">HRS</span>
+                  </div>
+                  <div class="seg-colon">:</div>
+                  <div class="cooldown-seg">
+                    <span class="seg-val" id="cd-m">00</span>
+                    <span class="seg-lbl">MIN</span>
+                  </div>
+                  <div class="seg-colon">:</div>
+                  <div class="cooldown-seg">
+                    <span class="seg-val" id="cd-s">00</span>
+                    <span class="seg-lbl">SEC</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Generate button -->
+            <button class="generate-btn" id="generate-btn">
+              <div class="generate-btn-bg"></div>
+              <span class="generate-btn-content">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" stroke="white" stroke-width="2" stroke-linejoin="round" fill="rgba(255,255,255,0.15)"/>
+                </svg>
+                Generate Account
+              </span>
+            </button>
+
+            <!-- Generated account result (hidden until generated) -->
+            <div class="gen-result hidden" id="gen-result">
+              <div class="gen-result-header">
+                <div class="gen-result-badge">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 11l3 3L22 4" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  Account Generated
+                </div>
+                <div class="gen-result-ts" id="gen-result-ts"></div>
+              </div>
+
+              <div class="cred-grid">
+                <div class="cred-card">
+                  <div class="cred-icon steam-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <circle cx="12" cy="7" r="4" stroke="#6366f1" stroke-width="2"/>
+                      <path d="M4 21v-1a8 8 0 0 1 16 0v1" stroke="#6366f1" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <div class="cred-info">
+                    <div class="cred-label">Steam Username</div>
+                    <div class="cred-value" id="gen-username">—</div>
+                  </div>
+                  <button class="cred-copy-btn" onclick="copyGenField('gen-username','Username')" title="Copy">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="cred-card">
+                  <div class="cred-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <rect x="3" y="11" width="18" height="11" rx="2" stroke="#8b5cf6" stroke-width="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <div class="cred-info">
+                    <div class="cred-label">Steam Password</div>
+                    <div class="cred-value pw-hidden" id="gen-password" data-real="">••••••••••••</div>
+                  </div>
+                  <button class="cred-copy-btn" onclick="copyGenField('gen-password','Password')" title="Copy">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                  </button>
+                  <button class="cred-eye-btn" onclick="toggleGenPw('gen-password')" title="Show/Hide">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" id="eye-icon-pw">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/>
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="cred-card">
+                  <div class="cred-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="#6366f1" stroke-width="2"/>
+                      <polyline points="22,6 12,13 2,6" stroke="#6366f1" stroke-width="2"/>
+                    </svg>
+                  </div>
+                  <div class="cred-info">
+                    <div class="cred-label">Email Address</div>
+                    <div class="cred-value" id="gen-email">—</div>
+                  </div>
+                  <button class="cred-copy-btn" onclick="copyGenField('gen-email','Email')" title="Copy">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="cred-card">
+                  <div class="cred-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <rect x="3" y="11" width="18" height="11" rx="2" stroke="#a78bfa" stroke-width="2"/>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                  <div class="cred-info">
+                    <div class="cred-label">Email Password</div>
+                    <div class="cred-value pw-hidden" id="gen-email-password" data-real="">••••••••••••</div>
+                  </div>
+                  <button class="cred-copy-btn" onclick="copyGenField('gen-email-password','Email Password')" title="Copy">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                  </button>
+                  <button class="cred-eye-btn" onclick="toggleGenPw('gen-email-password')" title="Show/Hide">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" stroke="currentColor" stroke-width="2"/>
+                      <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Copy all button -->
+              <button class="copy-all-btn" onclick="copyAll()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                  <rect x="9" y="9" width="13" height="13" rx="2" stroke="currentColor" stroke-width="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                Copy All Credentials
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ===== INSTRUCTIONS TAB ===== -->
+        <div id="tab-instructions" class="tab-panel hidden">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title">Instructions</h1>
+              <p class="panel-subtitle">How to use SteamLoader effectively</p>
+            </div>
+          </div>
+
+          <div class="instructions-grid">
+            <div class="instr-card">
+              <div class="instr-num">01</div>
+              <div class="instr-content">
+                <h3>Activate Your License</h3>
+                <p>On the login screen, enter your license key in the format <code>STEAM-XXXX-XXXX-XXXX-XXXX</code>. Click <strong>Activate License</strong>. Your key permanently binds to this device's hardware ID on first use.</p>
+              </div>
+            </div>
+            <div class="instr-card">
+              <div class="instr-num">02</div>
+              <div class="instr-content">
+                <h3>Generate a Steam Account</h3>
+                <p>Go to the <strong>Generator</strong> tab and click the <strong>Generate Account</strong> button. The app instantly creates a unique Steam username, Steam password, email address, and email password.</p>
+              </div>
+            </div>
+            <div class="instr-card">
+              <div class="instr-num">03</div>
+              <div class="instr-content">
+                <h3>36-Hour Cooldown</h3>
+                <p>After each generation, a <strong>36-hour cooldown</strong> is applied to your device. A live countdown timer shows exactly how long until you can generate again. The timer persists even if you close and reopen the app.</p>
+              </div>
+            </div>
+            <div class="instr-card">
+              <div class="instr-num">04</div>
+              <div class="instr-content">
+                <h3>Copying Credentials</h3>
+                <p>Use the individual <strong>copy icons</strong> next to each field to copy a single credential. Use <strong>Copy All Credentials</strong> to copy everything at once in a formatted block. Toggle passwords visible with the eye icon.</p>
+              </div>
+            </div>
+            <div class="instr-card">
+              <div class="instr-num">05</div>
+              <div class="instr-content">
+                <h3>HWID Key Binding</h3>
+                <p>When a key is used for the first time, it locks permanently to your computer. If someone enters the same key on another PC, they will see <em>"Already in use."</em> An admin can reset bindings via <code>data/keys.json</code>.</p>
+              </div>
+            </div>
+            <div class="instr-card">
+              <div class="instr-num">06</div>
+              <div class="instr-content">
+                <h3>Managing Keys (Admin)</h3>
+                <p>Keys live in <code>data/keys.json</code>. Open it in any text editor to add, delete, or deactivate keys. Use the <strong>Settings</strong> tab for in-app key management including HWID resets.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="warning-box">
+            <div class="warning-icon">&#9888;</div>
+            <div>
+              <strong>Important:</strong> Never share your license key. Each key binds to one device. If you get a new PC, contact your admin to reset the HWID binding in <code>data/keys.json</code>.
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== SETTINGS TAB ===== -->
+        <div id="tab-settings" class="tab-panel hidden">
+          <div class="panel-header">
+            <div>
+              <h1 class="panel-title" style="display:flex;align-items:center;gap:10px">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M9 12l2 2 4-4" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Admin Panel
+              </h1>
+              <p class="panel-subtitle">Restricted access — manage keys and system settings</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="11" width="18" height="11" rx="2" stroke="#6366f1" stroke-width="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#6366f1" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                License Information
+              </div>
+              <div class="settings-card-body">
+                <div class="info-row">
+                  <span class="info-label">License Key</span>
+                  <span class="info-value mono-sm" id="settings-key">—</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Status</span>
+                  <span class="info-value status-active" id="settings-status">Active</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Device HWID</span>
+                  <span class="info-value mono-sm" id="settings-hwid">Loading...</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Key Management (Admin)
+              </div>
+              <div class="settings-card-body">
+                <div class="form-group">
+                  <label>Add New Key</label>
+                  <div class="input-row">
+                    <input type="text" id="new-key-input" class="form-input" placeholder="STEAM-XXXX-XXXX-XXXX-XXXX"/>
+                    <button class="btn-primary" id="add-key-btn" title="Add a permanent key (no expiry)">Permanent</button>
+                    <button class="btn-warning" id="add-week-key-btn" title="Add a key that auto-expires after 7 days">1 Week</button>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-3);margin-top:4px">
+                    <strong style="color:var(--accent)">Permanent</strong> = never expires &nbsp;|&nbsp;
+                    <strong style="color:#f59e0b">1 Week</strong> = auto-deletes after 7 days
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Reset HWID Binding</label>
+                  <div class="input-row">
+                    <input type="text" id="reset-key-input" class="form-input" placeholder="STEAM-XXXX-XXXX-XXXX-XXXX"/>
+                    <button class="btn-warning" id="reset-hwid-btn">Reset</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Delete Key</label>
+                  <div class="input-row">
+                    <input type="text" id="delete-key-input" class="form-input" placeholder="STEAM-XXXX-XXXX-XXXX-XXXX"/>
+                    <button class="btn-danger" id="delete-key-btn">Delete</button>
+                  </div>
+                </div>
+                <div id="settings-msg" class="success-box hidden"></div>
+                <div id="settings-err" class="error-box hidden"></div>
+              </div>
+            </div>
+
+            <!-- Change Admin Key card -->
+            <div class="settings-card">
+              <div class="settings-card-header">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M9 12l2 2 4-4" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Change Admin Key
+              </div>
+              <div class="settings-card-body">
+                <p style="font-size:12px;color:var(--text-3);margin-bottom:14px;line-height:1.6">
+                  Change the master admin key. After changing it, you will need to use the new key to log in as admin. Keep it safe.
+                </p>
+                <div class="form-group">
+                  <label>New Admin Key</label>
+                  <div class="input-row">
+                    <input type="text" id="new-admin-key-input" class="form-input" placeholder="ADMIN-NEW-KEY-HERE"/>
+                    <button class="btn-danger" id="change-admin-key-btn">Update</button>
+                  </div>
+                </div>
+                <div id="admin-key-msg" class="success-box hidden"></div>
+                <div id="admin-key-err" class="error-box hidden"></div>
+              </div>
+            </div>
+
+            <div class="settings-card full-width">
+              <div class="settings-card-header">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path d="M9 11l3 3L22 4" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Active Keys
+                <button class="btn-sm" id="refresh-keys-btn" style="margin-left:auto">Refresh</button>
+              </div>
+              <div class="settings-card-body" style="padding:0">
+                <div class="table-wrap">
+                  <table class="accounts-table">
+                    <thead>
+                      <tr>
+                        <th>Key</th>
+                        <th>HWID</th>
+                        <th>Expiry</th>
+                        <th>First Used</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="keys-tbody">
+                      <tr class="empty-row">
+                        <td colspan="5"><div class="empty-state"><div>Loading keys...</div></div></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex-shrink:0">
+      <path d="M9 11l3 3L22 4" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
